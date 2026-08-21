@@ -1,0 +1,289 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   디자인 토큰
+
+   뼈대는 Apple 웹 디자인 시스템, 한글 조판은 PRD §9 를 따른다.
+   두 문서가 충돌한 세 곳은 PRD 를 택했다.
+     · 서체    Pretendard (한글 가독성 최우선)
+     · 헤딩    weight 700 — 한글은 획이 많아 600이 눌린다
+     · 본문    행간 1.7 — 50대 독자 + 한글 조합
+
+   Apple 문법은 그대로 가져왔다: 강조색 단 하나, 풀블리드 타일 교차,
+   그림자 1개(제품 이미지 전용), pill CTA, 그라데이션 0개.
+   ───────────────────────────────────────────────────────────── */
+
+@theme {
+  /* 표면 */
+  --color-canvas: #ffffff;
+  --color-parchment: #f5f5f7;
+  --color-pearl: #fafafc;
+  --color-tile-1: #272729;
+  --color-tile-2: #2a2a2c;
+  --color-tile-3: #252527;
+
+  /* 잉크 */
+  --color-ink: #1d1d1f;
+  --color-ink-80: #333333;
+  --color-ink-48: #7a7a7a;
+  --color-body-muted: #cccccc;
+
+  /* 강조 — 페이지 전체에서 "누르는 것"은 전부 이 파랑이다. 두 번째 색은 없다. */
+  --color-primary: #0066cc;
+  --color-primary-focus: #0071e3;
+  --color-primary-on-dark: #2997ff;
+
+  /* 오류 — 강조색이 아니라 폼 검증 전용 (대비 4.5:1 이상) */
+  --color-danger: #c8102e;
+
+  /* 실선 */
+  --color-hairline: #e0e0e0;
+
+  /* 반경 */
+  --radius-sm: 8px;
+  --radius-md: 11px;
+  --radius-lg: 18px;
+
+  /* 이 파일에서 유일한 그림자. 제품 이미지가 표면 위에 놓일 때만 쓴다. */
+  --shadow-product: rgba(0, 0, 0, 0.22) 3px 5px 30px 0;
+
+  --font-sans:
+    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+}
+
+/* ── 베이스 ───────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: smooth;
+  /* sticky 헤더(44px)에 앵커가 가리지 않도록 */
+  scroll-padding-top: 44px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  /* PRD §9-2 — 16px 이 아니라 17px. 50대 독자의 읽는 속도를 위한 값이다. */
+  font-size: 17px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+/* 키보드 사용자에게만 보이는 포커스 링. 전역으로 한 번만 정의한다. */
+:focus-visible {
+  outline: 2px solid var(--color-primary-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* 다크 타일 위에서는 파랑 링이 묻히므로 흰 링으로 바꾼다. */
+.on-dark :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ── 접근성 ───────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--color-canvas);
+  color: var(--color-primary);
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+
+/* ── FAQ 아코디언 ─────────────────────────────────────────────
+   <details>/<summary> 네이티브를 쓴다. 키보드 조작과 스크린리더
+   대응이 공짜로 따라오고, 자바스크립트가 필요 없다.
+   ───────────────────────────────────────────────────────────── */
+
+.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item .faq-plus {
+  transition: transform 0.2s ease;
+}
+.faq-item[open] .faq-plus {
+  transform: rotate(45deg);
+}
+
+/* ── 폼 ───────────────────────────────────────────────────── */
+
+/* iOS Safari 는 16px 미만 입력에 자동 확대를 건다. 17px 이라 안전하다. */
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 17px;
+}
+
+/* 허니팟 — 사람 눈과 스크린리더 양쪽에서 감춘다.
+   display:none 은 일부 봇이 걸러내므로 화면 밖으로 밀어낸다. */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+/* ── 애니메이션 ───────────────────────────────────────────────
+   두 갈래로 나눈다.
+
+   1) .rise-in    — 첫 화면(히어로). CSS 키프레임이라 JS 를 기다리지
+                    않는다. 히어로 텍스트가 LCP 요소이므로 자바스크립트
+                    실행까지 투명하게 두면 성능 목표(LCP < 2.0s)를 깎는다.
+   2) [data-reveal] — 스크롤 진입. IntersectionObserver 가 붙인다.
+
+   감춤 규칙은 html.js 아래에만 둔다. 자바스크립트가 죽으면 아무것도
+   숨지 않고 그냥 보인다 — 애니메이션 때문에 본문이 사라지면 안 된다.
+   ───────────────────────────────────────────────────────────── */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise-in {
+  animation: rise-in 0.62s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+html.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* FAQ 답변 — 아코디언이 열릴 때 내용이 툭 튀어나오지 않게. */
+@keyframes faq-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.faq-item[open] .faq-answer {
+  animation: faq-reveal 0.32s ease both;
+}
+
+/* 모달 */
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+dialog[open] {
+  animation: dialog-in 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+dialog[open]::backdrop {
+  animation: fade-in 0.28s ease both;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 성공 메시지 체크 표시 */
+@keyframes check-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.check-pop {
+  animation: check-pop 0.45s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* 움직임을 줄이도록 설정한 사용자에게는 전부 끈다.
+   위쪽 reduce 블록이 duration 을 0 으로 만들지만, 감춤 상태가
+   그대로 남으면 내용이 안 보이므로 여기서 명시적으로 되돌린다. */
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .check-pop,
+  dialog[open],
+  .faq-item[open] .faq-answer {
+    animation: none !important;
+  }
+  html.js [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

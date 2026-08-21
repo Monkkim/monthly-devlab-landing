@@ -1,0 +1,26 @@
+# 의존성
+node_modules/
+.pnpm-store/
+
+# 빌드 산출물 · 캐시
+.next/
+out/
+build/
+*.tsbuildinfo
+
+# 리드 데이터 — 개인정보다. 절대 커밋하지 않는다.
+.leads/
+
+# 환경변수 (Vercel OIDC 토큰 등 비밀값 포함)
+.env
+.env*
+
+# 배포 도구
+.vercel
+
+# 에이전트 도구 산출물 — 로컬 경로가 들어 있고 프로젝트 코드가 아니다
+.omc/
+
+# OS / 에디터
+.DS_Store
+*.log
